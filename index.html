@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>アソボックス 〜みんなで遊べるゲームの箱〜</title>
+<link rel="icon" href="img/favicon.png?v=1">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFF6E5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="アソボックス">
+<meta name="description" content="スマホ1台でも、みんなのスマホでも遊べるパーティーゲームを集めた箱です。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="アソボックス">
+<meta property="og:title" content="アソボックス 〜みんなで遊べるゲームの箱〜">
+<meta property="og:description" content="スマホ1台でも、みんなのスマホでも遊べるパーティーゲームを集めた箱です。">
+<meta property="og:url" content="https://iamochiai-collab.github.io/ASOBOX/">
+<meta property="og:image" content="https://iamochiai-collab.github.io/ASOBOX/img/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF6E5;
+    --dot:#F2DFC0;
+    --ink:#3A231C;
+    --sub:#6F5D52;
+    --card:#FFFFFF;
+    --line:#EBDCC6;
+  }
+  *{ box-sizing:border-box; }
+  /* ダブルタップで拡大しない */
+  html, body{ touch-action:manipulation; }
+  button, a, input, select, textarea, label{ touch-action:manipulation; }
+  button, .chips, .open, .badges{ -webkit-user-select:none; user-select:none; }
+  html{ -webkit-text-size-adjust:100%; }
+  @media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+  body{
+    margin:0; color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(var(--dot) 2px, transparent 2.5px);
+    background-size:26px 26px;
+    font-family:"Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    font-weight:500; line-height:1.7;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{ max-width:820px; margin:0 auto; padding:40px 16px calc(72px + env(safe-area-inset-bottom)); }
+
+  /* ===== ロゴ ===== */
+  header{ text-align:center; }
+  header h1{ margin:0; line-height:1; }
+  .logo-img{ display:block; width:100%; max-width:560px; height:auto; margin:0 auto; }
+  .hero-img{ display:block; width:min(300px, 70%); height:auto; margin:4px auto 0; }
+  .tiles{ display:inline-flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:4px; }
+  .tiles span{
+    display:grid; place-items:center;
+    width:clamp(42px, 11vw, 72px); height:clamp(42px, 11vw, 72px);
+    border-radius:14px; background:var(--c); color:#fff;
+    font-size:clamp(26px, 7vw, 46px); font-weight:900;
+    box-shadow:0 5px 0 rgba(58,35,28,.18);
+    transform:rotate(var(--r, 0deg));
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .tiles span{ animation:hop 2.8s ease-in-out infinite; animation-delay:calc(var(--i) * .12s); }
+  }
+  @keyframes hop{
+    0%, 70%, 100%{ transform:translateY(0) rotate(var(--r, 0deg)); }
+    78%{ transform:translateY(-12px) rotate(var(--r, 0deg)); }
+    86%{ transform:translateY(0) rotate(var(--r, 0deg)); }
+  }
+  .en{ margin:10px 0 0; font-size:.9rem; font-weight:900; letter-spacing:.3em; color:#C98A2B; }
+  header p.lead{ margin:.5rem 0 0; color:var(--sub); font-size:1.05rem; }
+  .visits{ display:flex; justify-content:center; margin:12px 0 0; }
+  .visits span{
+    display:inline-flex; align-items:baseline; gap:6px; padding:5px 18px;
+    background:var(--card); border:2px solid var(--line); border-radius:999px;
+    color:var(--sub); font-size:.92rem; white-space:nowrap;
+  }
+  .visits b{ color:#E0613A; font-size:1.2rem; font-variant-numeric:tabular-nums; }
+  .visits i{ font-style:normal; margin:0 4px; color:var(--line); }
+
+  /* ===== おしらせ ===== */
+  .news{ margin:28px 0 0; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 18px 10px; }
+  .news h2{ margin:0 0 6px; font-size:1rem; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .news h2::before{ content:""; width:10px; height:10px; border-radius:50%; background:#E2574C; }
+  .news ul{ list-style:none; margin:0; padding:0; }
+  .news li{ display:grid; grid-template-columns:3.6em 1fr; gap:10px; padding:7px 0; border-top:1px dashed var(--line); font-size:.95rem; line-height:1.55; }
+  .news li:first-child{ border-top:0; }
+  .news time{ color:var(--sub); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .news .tag{ display:inline-block; margin-right:6px; padding:0 8px; border-radius:999px; font-size:.78rem; font-weight:700; color:#fff; background:var(--c); vertical-align:1px; }
+  .news li.more{ display:none; }
+  .news.open li.more{ display:grid; }
+  .news-toggle{ margin:4px 0 2px; padding:4px 2px; border:0; background:none; color:var(--sub); font:inherit; font-size:.88rem; text-decoration:underline; cursor:pointer; }
+
+  /* ===== さがす・しぼる ===== */
+  .finder{ margin:22px 0 0; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 18px; }
+  .finder-box{ position:relative; }
+  .finder input{
+    width:100%; padding:11px 16px 11px 44px; border:2px solid var(--line); border-radius:999px;
+    background:#FFFCF6; color:var(--ink); font:inherit; font-size:1rem;
+  }
+  .finder input:focus{ outline:none; border-color:#E0613A; box-shadow:0 0 0 3px rgba(224,97,58,.15); }
+  .finder-box svg{ position:absolute; left:16px; top:50%; width:18px; height:18px; transform:translateY(-50%); color:var(--sub); pointer-events:none; }
+  .frow{ display:flex; align-items:flex-start; gap:10px; margin:12px 0 0; }
+  .frow > b{ flex:none; width:5.2em; padding-top:.35rem; font-size:.9rem; color:var(--sub); }
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0; list-style:none; }
+  .chips button{
+    min-height:36px; padding:.25rem .85rem; border:2px solid var(--line); border-radius:999px; background:var(--card);
+    color:var(--ink); font:inherit; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:background-color .15s, border-color .15s, color .15s;
+  }
+  .chips button:hover{ border-color:var(--ink); }
+  .chips button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .chips button:focus-visible{ outline:3px solid #E0613A; outline-offset:2px; }
+  .count{ margin:14px 2px 0; color:var(--sub); font-size:.9rem; }
+  @media (max-width:520px){ .frow{ flex-direction:column; gap:6px; } .frow > b{ width:auto; padding:0; } }
+
+  /* ===== ゲームのカード ===== */
+  .games{ list-style:none; margin:18px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; }
+  @media (max-width:640px){ .games{ grid-template-columns:1fr; gap:14px; } }
+  .game a, .game .soon-box{
+    position:relative; height:100%;
+    display:grid; grid-template-columns:96px 1fr; grid-template-rows:auto 1fr auto; column-gap:14px;
+    padding:16px; background:var(--card); color:inherit; text-decoration:none;
+    border:3px solid var(--c); border-radius:20px;
+    box-shadow:0 6px 0 var(--c);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+  }
+  .game a:hover, .game a:focus-visible{ transform:translateY(-4px) rotate(-.6deg); box-shadow:0 10px 0 var(--c); outline:none; }
+  .game a:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--c); transition-duration:.08s; }
+  .pic{
+    grid-row:1 / 3; width:96px; height:96px; border-radius:20px; overflow:hidden;
+    background:var(--c); display:grid; place-items:center;
+  }
+  .pic img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .pic .mark{ color:#fff; font-weight:900; font-size:2rem; line-height:1; text-align:center; }
+  .game h3{ margin:0; font-size:1.25rem; font-weight:900; line-height:1.35; color:var(--c); }
+  .game .sub{ display:block; margin-top:2px; color:var(--ink); font-size:.86rem; font-weight:700; }
+  .game p.desc{ margin:.4rem 0 0; color:var(--sub); font-size:.92rem; line-height:1.6; }
+  .badges{ grid-column:1 / 3; display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0; padding:0; list-style:none; }
+  .badges li{ padding:2px 10px; border-radius:999px; background:#FFF3E2; border:1px solid #F0DDC0; font-size:.8rem; font-weight:700; white-space:nowrap; }
+  .badges li.off{ background:#EAF6EE; border-color:#C9E6D3; color:#1F6B3F; }
+  .open{
+    grid-column:1 / 3; margin-top:12px; justify-self:stretch; text-align:center;
+    padding:.5rem 1rem; border-radius:999px; background:var(--c); color:#fff; font-weight:900; font-size:1.05rem;
+  }
+  .newbadge{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:#E2574C; color:#fff; font-size:.7rem; font-weight:900; letter-spacing:.04em; vertical-align:3px; }
+  .game.soon .soon-box{ border-style:dashed; box-shadow:none; opacity:.8; }
+  .game.soon .open{ background:transparent; color:var(--c); border:2px dashed var(--c); }
+  .none{ margin:20px 0 0; padding:16px 20px; border:2px dashed var(--line); border-radius:14px; color:var(--sub); text-align:center; background:var(--card); }
+  .none img{ display:block; width:140px; margin:0 auto 8px; }
+  .is-hidden{ display:none !important; }
+
+  /* ===== ご意見・ご要望 ===== */
+  .voice{ margin:56px 0 0; padding:22px 22px 24px; background:var(--card); border:3px solid var(--ink); border-radius:20px; }
+  .voice h2{ margin:0; font-size:1.2rem; font-weight:900; }
+  .voice-lead{ margin:.3rem 0 0; color:var(--sub); font-size:.92rem; }
+  .vq{ margin:18px 0 0; padding:0; border:0; min-width:0; }
+  .vq legend, .vq > label{ display:block; padding:0; margin:0 0 8px; font-weight:700; font-size:.98rem; }
+  .vq small{ font-weight:500; color:var(--sub); font-size:.85rem; margin-left:.3em; }
+  .vchips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .vchips button{
+    min-height:38px; padding:.35rem 1rem; border:2px solid var(--line); border-radius:999px; background:var(--card);
+    color:var(--ink); font:inherit; font-size:.92rem; font-weight:700; cursor:pointer;
+  }
+  .vchips button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .voice select, .voice textarea, .voice input{
+    width:100%; padding:.55rem .75rem; border:2px solid var(--line); border-radius:12px;
+    background:#fff; color:var(--ink); font:inherit; font-size:1rem;
+  }
+  .voice select{ max-width:420px; }
+  .voice input{ max-width:320px; }
+  .voice textarea{ min-height:96px; resize:vertical; line-height:1.6; }
+  .vfoot{ margin:20px 0 0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .vsend{ padding:.65rem 1.8rem; border:0; border-radius:999px; background:var(--ink); color:#fff; font:inherit; font-weight:900; font-size:1rem; cursor:pointer; }
+  .vsend:disabled{ opacity:.4; cursor:not-allowed; }
+  .vnote{ margin:0; color:var(--sub); font-size:.85rem; }
+  .vdone{ margin:16px 0 0; padding:18px 20px; border-radius:14px; background:#EEF6EF; color:#1F5E37; font-weight:700; }
+  .vdone button{ margin-left:.6em; padding:.25rem .8rem; border:2px solid currentColor; border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:.85rem; cursor:pointer; }
+
+  footer{ margin-top:40px; color:var(--sub); font-size:.85rem; text-align:center; }
+
+  @media (prefers-reduced-motion: reduce){
+    .game a, .tiles span{ transition:none; animation:none; }
+    .game a:hover, .game a:focus-visible, .game a:active{ transform:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="logo"><span class="tiles" aria-label="アソボックス"></span></h1>
+      <p class="en" id="en">ASOBOX</p>
+      <p class="lead">みんなで遊べるパーティーゲームを集めた箱です。</p>
+      <p class="visits is-hidden" id="visits"><span>今週 <b id="v-week">-</b>回<i>・</i>のべ <b id="v-total">-</b>回</span></p>
+    </header>
+
+    <section class="news" id="news" aria-labelledby="news-h">
+      <h2 id="news-h">おしらせ</h2>
+      <ul id="news-list"></ul>
+    </section>
+
+    <div class="finder" role="search">
+      <div class="finder-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+        <input type="search" id="q" placeholder="さがす（例：当てる・たとえ・平均・身ぶり）" aria-label="ゲームをさがす" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="frow"><b>なん人で？</b><ul class="chips" id="chips-n" aria-label="人数"></ul></div>
+      <div class="frow"><b>遊び方</b><ul class="chips" id="chips-s" aria-label="遊び方"></ul></div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+
+    <ul class="games" id="games"></ul>
+    <div class="none is-hidden" id="none"><span id="none-art"></span>ぴったりのゲームが見つかりませんでした。人数や遊び方を かえてみてください。</div>
+
+    <section class="voice" aria-labelledby="voice-h">
+      <h2 id="voice-h">ご意見・ご要望</h2>
+      <p class="voice-lead">「こんなゲームがほしい」「ここがうまく動かない」など、制作者にとどきます。</p>
+      <form id="vform" novalidate>
+        <fieldset class="vq">
+          <legend>どんな声？</legend>
+          <div class="vchips" data-name="kind">
+            <button type="button" aria-pressed="false">ここを直してほしい</button>
+            <button type="button" aria-pressed="false">こんな機能がほしい</button>
+            <button type="button" aria-pressed="false">うまく動かない</button>
+            <button type="button" aria-pressed="false">よかった！</button>
+            <button type="button" aria-pressed="false">その他</button>
+          </div>
+        </fieldset>
+        <div class="vq">
+          <label for="v-site">どのゲームのこと？<small>えらばなくてもOK</small></label>
+          <select id="v-site"><option value="">（えらばない）</option></select>
+        </div>
+        <div class="vq">
+          <label for="v-msg">ひとこと<small>なくてもOK</small></label>
+          <textarea id="v-msg" maxlength="2000" placeholder="例）お題をもっとふやしてほしい"></textarea>
+        </div>
+        <div class="vq">
+          <label for="v-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+          <input id="v-name" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="vfoot">
+          <button type="submit" class="vsend" id="v-send" disabled>送る</button>
+          <p class="vnote" id="v-note">「どんな声？」をえらぶと送れます。児童・生徒の名前は入れないでください。</p>
+        </div>
+      </form>
+      <p class="vdone is-hidden" id="v-done" role="status">とどきました。ありがとうございます！<button type="button" id="v-again">もう1つ送る</button></p>
+    </section>
+
+    <footer>遊びたいゲームをえらんでください。</footer>
+  </div>
+
+<script>
+  /*
+    ★ 絵：img/ に入れて、ファイル名を書く（空なら文字のロゴ）
+  */
+  const ART = {
+    logo: "",      // 横長のロゴ
+    hero: "",      // ロゴの下の絵
+    none: ""       // 見つからないときの絵
+  };
+
+  /*
+    ★ ゲームをふやすとき：GAMES に { … } を1つ足す
+      key    : おしらせ(NEWS)とつなぐ名前（英字）
+      name   : ゲームの名前　 sub : ひとこと（〜 〜 の中）
+      desc   : せつめい
+      url    : ゲームのアドレス
+      img    : 絵（img/games/ の中）。なければ mark の文字を出す
+      color  : カードの色
+      online : みんなのスマホで遊ぶときの人数 [少ない, 多い]（できないなら null）
+      pass   : 1台を回して遊ぶときの人数 [少ない, 多い]（できないなら null）
+      offline: ホーム画面に追加すれば電波なしでも遊べる（1台のとき）なら true
+      tags   : さがすときのことば
+      soon   : true にすると「じゅんびちゅう」（押せない）。公開したら消す
+  */
+  const GAMES = [
+    { key: "average", name: "アベレージマスター", sub: "世の中の平均、どこまで近づける？",
+      desc: "「小学生が1か月に読む本は何冊？」のような世の中の平均を予想。本当の平均にいちばん近い人が勝ち。",
+      url: "https://iamochiai-collab.github.io/AVERAGE-MASTER/", img: "average-master.png", color: "#2f5bd3",
+      online: [2, 10], pass: [2, 8], offline: true, tags: ["数", "予想", "平均", "クイズ", "調べ", "ピタッ", "おとな"] },
+    { key: "narabekko", name: "ナラベッコ", sub: "あなたの順番、だれとそろう？",
+      desc: "お題の5つを、みんながこっそり自分の順番にならべます。同じ順位がそろうと点が入ります。",
+      url: "https://iamochiai-collab.github.io/NARABEKKO/", img: "narabekko.png", color: "#13887c",
+      online: [2, 10], pass: [2, 8], offline: true, tags: ["ならべる", "順番", "ランキング", "価値観", "そろう", "おとな"] },
+    { key: "soreppoi", name: "ソレッポイ", sub: "いちばん「それっぽい」たとえはどれ？",
+      desc: "「月曜日を動物にたとえると？」にみんなで答えて、いちばんそれっぽい答えに投票します。",
+      url: "https://iamochiai-collab.github.io/SOREPPOI/", img: "soreppoi.png", color: "#0f8b8d",
+      online: [3, 10], pass: [3, 8], offline: true, tags: ["たとえ", "書く", "投票", "大喜利", "ことば", "おとな"] },
+    { key: "dare", name: "だれの答え？", sub: "その答え、書いたのはだれ？",
+      desc: "お題にこっそり答えを書いて、どの答えをだれが書いたかを当て合います。",
+      url: "https://iamochiai-collab.github.io/DARE-NO-KOTAE/", img: "dare-no-kotae.png", color: "#5b3fa6",
+      online: [3, 10], pass: [3, 8], offline: true, tags: ["当てる", "書く", "推理", "ことば", "おとな"] },
+    { key: "kachirentan", name: "カチレンタン", sub: "価値観トップ3を当てろ！",
+      desc: "出題者の「大事なものトップ3」を、順位まで予想します。もしもモードもあります。",
+      url: "https://iamochiai-collab.github.io/KACHIRENTAN/", img: "kachirentan.png", color: "#1f7a4d",
+      online: [2, 10], pass: [2, 6], offline: true, tags: ["当てる", "予想", "価値観", "順番", "三連単", "競馬", "もしも", "おとな"] },
+    { key: "jibun", name: "じぶん地図", sub: "あの人は、この地図のどこにいる？",
+      desc: "「朝型⇔夜型」のような地図に、主役がこっそりピンを置きます。みんなでその場所を予想。",
+      url: "https://iamochiai-collab.github.io/JIBUN-CHIZU/", img: "jibun-chizu.png", color: "#1c6e8c",
+      online: [2, 10], pass: [2, 8], offline: true, tags: ["当てる", "予想", "地図", "価値観", "ピン", "おとな"] },
+    { key: "gesture", name: "ジェスチャーパーティー", sub: "身ぶりだけで伝えよう！",
+      desc: "お題を声を出さずに身ぶりで伝えて、みんなに当ててもらいます。チーム戦やタイムアタックも。",
+      url: "https://iamochiai-collab.github.io/GESTURE-GAME/", img: "gesture-game.png", color: "#e8467a",
+      online: [2, 10], pass: [2, 10], offline: false, tags: ["身ぶり", "ジェスチャー", "からだ", "当てる", "チーム", "タイムアタック"] },
+    { key: "katakana", name: "かたかな禁止！せつめい合戦", sub: "かたかなを使わずに説明しよう",
+      desc: "かたかなの言葉を使わずにお題を説明して、当ててもらいます。電子黒板でも遊べます。",
+      url: "https://iamochiai-collab.github.io/KATAKANA-KINSHI/", img: "", mark: "カ<br>禁", color: "#e0513f",
+      online: null, pass: [2, 10], offline: false, tags: ["ことば", "説明", "当てる", "カタカナ", "電子黒板", "クラス"] },
+    { key: "doresan", name: "ドレサン", sub: "ランキングの3位はどれ？",
+      desc: "人気ランキングの上位5つが順番なしで出ます。3位がどれかを5択で当てます。",
+      url: "", img: "", mark: "3", color: "#d9822b",
+      online: [2, 10], pass: [2, 8], offline: true, tags: ["当てる", "ランキング", "3位", "クイズ", "えらぶ"], soon: true }
+  ];
+
+  /*
+    ★ おしらせ：上に新しいものを足す。date は 年-月-日、site は上の key（ゲーム名が色つきで前につく）
+      7日いないの おしらせがあるゲームのカードには「NEW」がつく
+  */
+  const NEWS = [
+    { date: "2026-12-21", text: "アソボックスができました。作ったパーティーゲームを、ここから えらんで遊べます。人数や遊び方でしぼりこめます。" },
+    { date: "2026-12-21", site: "average", text: "アベレージマスターができました。世の中の平均を予想して、いちばん近い人が勝ちです。" },
+    { date: "2026-12-20", text: "どのゲームも、画面を2回トントンとさわっても大きくならないようにしました。" },
+    { date: "2026-12-20", site: "narabekko", text: "ナラベッコができました。お題の5つを自分の順番にならべて、みんなと見せ合います。" },
+    { date: "2026-12-20", site: "soreppoi", text: "ソレッポイができました。お題をたとえて、いちばん「それっぽい」答えに投票します。" },
+    { date: "2026-12-20", site: "dare", text: "だれの答え？ができました。答えを書いたのはだれかを当て合います。" },
+    { date: "2026-12-19", site: "jibun", text: "じぶん地図ができました。ホーム画面に追加すれば、電波がなくても1台で遊べます。" },
+    { date: "2026-12-19", site: "kachirentan", text: "カチレンタンも、ホーム画面に追加すれば電波がなくても1台で遊べるようになりました。" }
+  ];
+
+  /* ご意見・ご要望の送り先（メガネプリント教材庫と同じ Google フォーム） */
+  const VOICE_FORM = {
+    url:   "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    kind:  "entry.1186640689",  // どんな声
+    msg:   "entry.617000005",   // ひとこと
+    name:  "entry.1561473104",  // お名前
+    site:  "entry.1534297251"   // サイト
+  };
+
+  /* GoatCounter（メガネプリント教材庫と同じアカウント。このページは /ASOBOX/ として数える） */
+  const GC = { base: "https://megane-print.goatcounter.com", path: "/ASOBOX/", past: 0 };
+
+  /* ---------------------------------------------------------------- */
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function jstToday() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function dayDiff(d) { return Math.round((new Date(jstToday()) - new Date(d)) / 86400000); }
+  function isNew(key) { return NEWS.some(function (n) { return n.site === key && dayDiff(n.date) >= 0 && dayDiff(n.date) < 7; }); }
+  function range(r) { return r[0] === r[1] ? r[0] + "人" : r[0] + "〜" + r[1] + "人"; }
+
+  /* ===== ロゴ ===== */
+  (function () {
+    const h1 = document.getElementById("logo");
+    if (ART.logo) {
+      h1.innerHTML = "";
+      const img = el("img", "logo-img"); img.src = "img/" + ART.logo; img.alt = "アソボックス";
+      h1.appendChild(img);
+      document.getElementById("en").classList.add("is-hidden");
+    } else {
+      const box = h1.querySelector(".tiles");
+      const COLORS = ["#e8467a", "#2f5bd3", "#f0a020", "#13887c", "#5b3fa6", "#e0513f"];
+      Array.from("アソボックス").forEach(function (ch, i) {
+        const s = el("span", null, ch);
+        s.setAttribute("aria-hidden", "true");
+        s.style.setProperty("--c", COLORS[i % COLORS.length]);
+        s.style.setProperty("--i", i);
+        s.style.setProperty("--r", (i % 2 ? 4 : -4) + "deg");
+        box.appendChild(s);
+      });
+    }
+    if (ART.hero) {
+      const img = el("img", "hero-img"); img.src = "img/" + ART.hero; img.alt = "";
+      h1.parentNode.insertBefore(img, h1.nextSibling);
+    }
+    if (ART.none) {
+      const img = el("img"); img.src = "img/" + ART.none; img.alt = "";
+      document.getElementById("none-art").appendChild(img);
+    }
+  })();
+
+  /* ===== カードをならべる ===== */
+  const list = document.getElementById("games");
+  GAMES.forEach(function (g) {
+    const li = el("li", "game" + (g.soon ? " soon" : ""));
+    li.style.setProperty("--c", g.color);
+    const a = el(g.soon ? "div" : "a", g.soon ? "soon-box" : null);
+    if (!g.soon) {
+      a.href = g.url;
+      a.addEventListener("click", function () {
+        if (window.goatcounter && window.goatcounter.count) {
+          try { window.goatcounter.count({ path: "ASOBOX-open-" + g.key, title: g.name, event: true }); } catch (e) {}
+        }
+      });
+    }
+    const pic = el("div", "pic");
+    if (g.img) {
+      const img = el("img"); img.src = "img/games/" + g.img; img.alt = ""; img.loading = "lazy"; img.width = 96; img.height = 96;
+      pic.appendChild(img);
+    } else {
+      const m = el("span", "mark"); m.innerHTML = g.mark || g.name.slice(0, 1); pic.appendChild(m);
+    }
+    pic.setAttribute("aria-hidden", "true");
+    const h3 = el("h3", null, g.name);
+    if (isNew(g.key)) h3.appendChild(el("span", "newbadge", "NEW"));
+    h3.appendChild(el("span", "sub", g.sub));
+    const p = el("p", "desc", g.desc);
+    const textTop = el("div"); textTop.appendChild(h3);
+    const badges = el("ul", "badges");
+    const all = [g.online, g.pass].filter(Boolean);
+    const lo = Math.min.apply(null, all.map(function (r) { return r[0]; }));
+    const hi = Math.max.apply(null, all.map(function (r) { return r[1]; }));
+    badges.appendChild(el("li", null, "👥 " + range([lo, hi])));
+    if (g.pass) badges.appendChild(el("li", null, "🤝 1台で " + range(g.pass)));
+    if (g.online) badges.appendChild(el("li", null, "📱 みんなのスマホで " + range(g.online)));
+    if (g.offline) badges.appendChild(el("li", "off", "✈ 電波なしOK"));
+    const open = el("span", "open", g.soon ? "じゅんびちゅう" : "あそぶ ▶");
+    a.appendChild(pic); a.appendChild(textTop); a.appendChild(p); a.appendChild(badges); a.appendChild(open);
+    li.appendChild(a);
+    li._g = g;
+    li._search = (g.name + " " + g.sub + " " + g.desc + " " + g.tags.join(" ")).toLowerCase();
+    list.appendChild(li);
+  });
+
+  /* ===== さがす・しぼる ===== */
+  (function () {
+    const q = document.getElementById("q");
+    const none = document.getElementById("none");
+    const count = document.getElementById("count");
+    const NUMS = ["きめない", "2人", "3人", "4人", "5人", "6人", "7人", "8人", "9人", "10人"];
+    const STYLES = ["すべて", "1台で遊べる", "みんなのスマホで", "電波なしでもOK"];
+    let n = 0, style = "すべて";
+    function chips(boxId, items, cur, set) {
+      const box = document.getElementById(boxId);
+      items.forEach(function (c) {
+        const li = el("li"); const b = el("button", null, c);
+        b.type = "button";
+        b.setAttribute("aria-pressed", c === cur ? "true" : "false");
+        b.addEventListener("click", function () {
+          box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          set(c); apply();
+        });
+        li.appendChild(b); box.appendChild(li);
+      });
+    }
+    chips("chips-n", NUMS, "きめない", function (c) { n = parseInt(c, 10) || 0; });
+    chips("chips-s", STYLES, "すべて", function (c) { style = c; });
+    function norm(t) { return t.toLowerCase().replace(/[ァ-ヶ]/g, function (m) { return String.fromCharCode(m.charCodeAt(0) - 0x60); }).trim(); }
+    function fits(r) { return !!r && (!n || (n >= r[0] && n <= r[1])); }
+    function apply() {
+      const words = norm(q.value).split(/[\s　、,]+/).filter(Boolean);
+      let shown = 0, ready = 0;
+      list.querySelectorAll(".game").forEach(function (li) {
+        const g = li._g, hay = norm(li._search);
+        const okWord = words.every(function (w) { return hay.indexOf(w) !== -1; });
+        let okStyle;
+        if (style === "1台で遊べる") okStyle = fits(g.pass);
+        else if (style === "みんなのスマホで") okStyle = fits(g.online);
+        else if (style === "電波なしでもOK") okStyle = g.offline && fits(g.pass);
+        else okStyle = fits(g.pass) || fits(g.online);
+        const ok = okWord && okStyle;
+        li.classList.toggle("is-hidden", !ok);
+        if (ok) { shown++; if (!g.soon) ready++; }
+      });
+      none.classList.toggle("is-hidden", shown > 0);
+      const filtered = words.length || n || style !== "すべて";
+      count.textContent = filtered ? "ぴったりのゲーム：" + ready + "こ" : "ぜんぶで " + GAMES.filter(function (g) { return !g.soon; }).length + "こ のゲーム";
+    }
+    q.addEventListener("input", apply);
+    apply();
+  })();
+
+  /* ===== おしらせ ===== */
+  (function () {
+    const ul = document.getElementById("news-list");
+    const box = document.getElementById("news");
+    if (!NEWS.length) { box.classList.add("is-hidden"); return; }
+    const name = {}, color = {};
+    GAMES.forEach(function (g) { name[g.key] = g.name; color[g.key] = g.color; });
+    const SHOW = 3;
+    NEWS.slice().sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; }).forEach(function (nw, i) {
+      const li = el("li", i >= SHOW ? "more" : null);
+      const d = new Date(nw.date + "T00:00:00");
+      const t = el("time", null, (d.getMonth() + 1) + "/" + d.getDate()); t.dateTime = nw.date;
+      const p = el("span");
+      if (name[nw.site]) { const tag = el("span", "tag", name[nw.site]); tag.style.setProperty("--c", color[nw.site]); p.appendChild(tag); }
+      p.appendChild(document.createTextNode(nw.text));
+      li.appendChild(t); li.appendChild(p); ul.appendChild(li);
+    });
+    if (NEWS.length > SHOW) {
+      const label = "もっと見る（" + (NEWS.length - SHOW) + "けん）";
+      const b = el("button", "news-toggle", label); b.type = "button";
+      b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", function () {
+        const op = box.classList.toggle("open");
+        b.setAttribute("aria-expanded", op ? "true" : "false");
+        b.textContent = op ? "とじる" : label;
+      });
+      box.appendChild(b);
+    }
+  })();
+
+  /* ===== 開かれた回数（GoatCounter。「Allow adding visitor counts on your website」がオンのとき出る） ===== */
+  (function () {
+    const box = document.getElementById("visits");
+    const url = GC.base + "/counter/" + encodeURIComponent(GC.path) + ".json";
+    const now = new Date(Date.now() + 9 * 3600 * 1000);
+    const dow = (now.getUTCDay() + 6) % 7;
+    const start = new Date(now.getTime() - dow * 86400000).toISOString().slice(0, 10);
+    function get(u) {
+      return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (j) { return parseInt(String(j.count).replace(/[^0-9]/g, ""), 10) || 0; });
+    }
+    Promise.all([get(url + "?start=" + start), get(url)]).then(function (v) {
+      document.getElementById("v-week").textContent = v[0].toLocaleString("ja-JP");
+      document.getElementById("v-total").textContent = (v[1] + GC.past).toLocaleString("ja-JP");
+      box.classList.remove("is-hidden");
+    }).catch(function () { /* 数がとれないときは出さない */ });
+  })();
+
+  /* ===== ご意見・ご要望（Googleフォームへ送る） ===== */
+  (function () {
+    const form = document.getElementById("vform");
+    const send = document.getElementById("v-send");
+    const note = document.getElementById("v-note");
+    const done = document.getElementById("v-done");
+    const site = document.getElementById("v-site");
+    const NOTE = note.textContent;
+    let kind = "";
+    site.appendChild(new Option("このページ（アソボックス）", "アソボックス"));
+    GAMES.filter(function (g) { return !g.soon; }).forEach(function (g) { site.appendChild(new Option(g.name, "アソボックス：" + g.name)); });
+    form.querySelector(".vchips").addEventListener("click", function (e) {
+      const b = e.target.closest("button"); if (!b) return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      form.querySelectorAll(".vchips button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", String(on));
+      kind = on ? b.textContent.trim() : "";
+      send.disabled = !kind;
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!kind || send.disabled) return;
+      send.disabled = true; send.textContent = "送っています…";
+      const body = new URLSearchParams();
+      body.append(VOICE_FORM.kind, kind);
+      body.append(VOICE_FORM.msg, document.getElementById("v-msg").value.trim());
+      body.append(VOICE_FORM.name, document.getElementById("v-name").value.trim());
+      body.append(VOICE_FORM.site, site.value || "アソボックス");
+      fetch(VOICE_FORM.url, { method: "POST", mode: "no-cors", body: body }).then(function () {
+        form.classList.add("is-hidden"); done.classList.remove("is-hidden");
+      }).catch(function () {
+        note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+        send.disabled = false;
+      }).then(function () { send.textContent = "送る"; });
+    });
+    document.getElementById("v-again").addEventListener("click", function () {
+      form.reset(); kind = "";
+      form.querySelectorAll(".vchips button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      send.disabled = true; note.textContent = NOTE;
+      done.classList.add("is-hidden"); form.classList.remove("is-hidden");
+    });
+  })();
+</script>
+<script>window.goatcounter = { path: function (p) { return GC.path; } };</script>
+<script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
