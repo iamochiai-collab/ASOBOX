@@ -401,7 +401,7 @@
     }
     const pic = el("div", "pic");
     if (g.img) {
-      const img = el("img"); img.src = "img/games/" + g.img; img.alt = ""; img.loading = "lazy"; img.width = 96; img.height = 96;
+      const img = el("img"); img.src = "img/games/" + g.img; img.alt = ""; img.width = 96; img.height = 96;
       pic.appendChild(img);
     } else {
       const m = el("span", "mark"); m.innerHTML = g.mark || g.name.slice(0, 1); pic.appendChild(m);
