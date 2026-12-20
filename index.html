@@ -191,7 +191,6 @@
         <input type="search" id="q" placeholder="さがす（例：当てる・たとえ・平均・身ぶり）" aria-label="ゲームをさがす" autocomplete="off" enterkeyhint="search">
       </div>
       <div class="frow"><b>なん人で？</b><ul class="chips" id="chips-n" aria-label="人数"></ul></div>
-      <div class="frow"><b>遊び方</b><ul class="chips" id="chips-s" aria-label="遊び方"></ul></div>
       <p class="count" id="count" aria-live="polite"></p>
     </div>
 
@@ -398,8 +397,7 @@
     const none = document.getElementById("none");
     const count = document.getElementById("count");
     const NUMS = ["きめない", "2人", "3人", "4人", "5人", "6人", "7人", "8人", "9人", "10人"];
-    const STYLES = ["すべて", "1台で遊べる", "みんなのスマホで", "電波なしでもOK"];
-    let n = 0, style = "すべて";
+    let n = 0;
     function chips(boxId, items, cur, set) {
       const box = document.getElementById(boxId);
       items.forEach(function (c) {
@@ -414,7 +412,6 @@
       });
     }
     chips("chips-n", NUMS, "きめない", function (c) { n = parseInt(c, 10) || 0; });
-    chips("chips-s", STYLES, "すべて", function (c) { style = c; });
     function norm(t) { return t.toLowerCase().replace(/[ァ-ヶ]/g, function (m) { return String.fromCharCode(m.charCodeAt(0) - 0x60); }).trim(); }
     function fits(r) { return !!r && (!n || (n >= r[0] && n <= r[1])); }
     function apply() {
@@ -423,17 +420,13 @@
       list.querySelectorAll(".game").forEach(function (li) {
         const g = li._g, hay = norm(li._search);
         const okWord = words.every(function (w) { return hay.indexOf(w) !== -1; });
-        let okStyle;
-        if (style === "1台で遊べる") okStyle = fits(g.pass);
-        else if (style === "みんなのスマホで") okStyle = fits(g.online);
-        else if (style === "電波なしでもOK") okStyle = g.offline && fits(g.pass);
-        else okStyle = fits(g.pass) || fits(g.online);
+        const okStyle = fits(g.pass) || fits(g.online);
         const ok = okWord && okStyle;
         li.classList.toggle("is-hidden", !ok);
         if (ok) { shown++; if (!g.soon) ready++; }
       });
       none.classList.toggle("is-hidden", shown > 0);
-      const filtered = words.length || n || style !== "すべて";
+      const filtered = words.length || n;
       count.textContent = filtered ? "ぴったりのゲーム：" + ready + "こ" : "ぜんぶで " + GAMES.filter(function (g) { return !g.soon; }).length + "こ のゲーム";
     }
     q.addEventListener("input", apply);
