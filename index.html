@@ -82,19 +82,6 @@
   .visits b{ color:#E0613A; font-size:1.2rem; font-variant-numeric:tabular-nums; }
   .visits i{ font-style:normal; margin:0 4px; color:var(--line); }
 
-  /* ===== おしらせ ===== */
-  .news{ margin:28px 0 0; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 18px 10px; }
-  .news h2{ margin:0 0 6px; font-size:1rem; font-weight:900; display:flex; align-items:center; gap:8px; }
-  .news h2::before{ content:""; width:10px; height:10px; border-radius:50%; background:#E2574C; }
-  .news ul{ list-style:none; margin:0; padding:0; }
-  .news li{ display:grid; grid-template-columns:3.6em 1fr; gap:10px; padding:7px 0; border-top:1px dashed var(--line); font-size:.95rem; line-height:1.55; }
-  .news li:first-child{ border-top:0; }
-  .news time{ color:var(--sub); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .news .tag{ display:inline-block; margin-right:6px; padding:0 8px; border-radius:999px; font-size:.78rem; font-weight:700; color:#fff; background:var(--c); vertical-align:1px; }
-  .news li.more{ display:none; }
-  .news.open li.more{ display:grid; }
-  .news-toggle{ margin:4px 0 2px; padding:4px 2px; border:0; background:none; color:var(--sub); font:inherit; font-size:.88rem; text-decoration:underline; cursor:pointer; }
-
   /* ===== さがす・しぼる ===== */
   .finder{ margin:22px 0 0; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 18px; }
   .finder-box{ position:relative; }
@@ -147,7 +134,6 @@
     grid-column:1 / 3; margin-top:12px; justify-self:stretch; text-align:center;
     padding:.5rem 1rem; border-radius:999px; background:var(--c); color:#fff; font-weight:900; font-size:1.05rem;
   }
-  .newbadge{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:#E2574C; color:#fff; font-size:.7rem; font-weight:900; letter-spacing:.04em; vertical-align:3px; }
   .game.soon .soon-box{ border-style:dashed; box-shadow:none; opacity:.8; }
   .game.soon .open{ background:transparent; color:var(--c); border:2px dashed var(--c); }
   .none{ margin:20px 0 0; padding:16px 20px; border:2px dashed var(--line); border-radius:14px; color:var(--sub); text-align:center; background:var(--card); }
@@ -198,10 +184,6 @@
       <p class="visits is-hidden" id="visits"><span>今週 <b id="v-week">-</b>回<i>・</i>のべ <b id="v-total">-</b>回</span></p>
     </header>
 
-    <section class="news" id="news" aria-labelledby="news-h">
-      <h2 id="news-h">おしらせ</h2>
-      <ul id="news-list"></ul>
-    </section>
 
     <div class="finder" role="search">
       <div class="finder-box">
@@ -265,7 +247,7 @@
 
   /*
     ★ ゲームをふやすとき：GAMES に { … } を1つ足す
-      key    : おしらせ(NEWS)とつなぐ名前（英字）
+      key    : ゲームの名前（英字。数えるときに使う）
       name   : ゲームの名前　 sub : ひとこと（〜 〜 の中）
       desc   : せつめい
       url    : ゲームのアドレス
@@ -316,20 +298,6 @@
       online: [2, 10], pass: [2, 8], offline: true, tags: ["当てる", "ランキング", "3位", "クイズ", "えらぶ"], soon: true }
   ];
 
-  /*
-    ★ おしらせ：上に新しいものを足す。date は 年-月-日、site は上の key（ゲーム名が色つきで前につく）
-      7日いないの おしらせがあるゲームのカードには「NEW」がつく
-  */
-  const NEWS = [
-    { date: "2026-12-21", text: "アソボックスができました。作ったパーティーゲームを、ここから えらんで遊べます。人数や遊び方でしぼりこめます。" },
-    { date: "2026-12-21", site: "average", text: "アベレージマスターができました。世の中の平均を予想して、いちばん近い人が勝ちです。" },
-    { date: "2026-12-20", text: "どのゲームも、画面を2回トントンとさわっても大きくならないようにしました。" },
-    { date: "2026-12-20", site: "narabekko", text: "ナラベッコができました。お題の5つを自分の順番にならべて、みんなと見せ合います。" },
-    { date: "2026-12-20", site: "soreppoi", text: "ソレッポイができました。お題をたとえて、いちばん「それっぽい」答えに投票します。" },
-    { date: "2026-12-20", site: "dare", text: "だれの答え？ができました。答えを書いたのはだれかを当て合います。" },
-    { date: "2026-12-19", site: "jibun", text: "じぶん地図ができました。ホーム画面に追加すれば、電波がなくても1台で遊べます。" },
-    { date: "2026-12-19", site: "kachirentan", text: "カチレンタンも、ホーム画面に追加すれば電波がなくても1台で遊べるようになりました。" }
-  ];
 
   /* ご意見・ご要望の送り先（メガネプリント教材庫と同じ Google フォーム） */
   const VOICE_FORM = {
@@ -350,9 +318,6 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function jstToday() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
-  function dayDiff(d) { return Math.round((new Date(jstToday()) - new Date(d)) / 86400000); }
-  function isNew(key) { return NEWS.some(function (n) { return n.site === key && dayDiff(n.date) >= 0 && dayDiff(n.date) < 7; }); }
   function range(r) { return r[0] === r[1] ? r[0] + "人" : r[0] + "〜" + r[1] + "人"; }
 
   /* ===== ロゴ ===== */
@@ -408,7 +373,6 @@
     }
     pic.setAttribute("aria-hidden", "true");
     const h3 = el("h3", null, g.name);
-    if (isNew(g.key)) h3.appendChild(el("span", "newbadge", "NEW"));
     h3.appendChild(el("span", "sub", g.sub));
     const p = el("p", "desc", g.desc);
     const textTop = el("div"); textTop.appendChild(h3);
@@ -476,35 +440,6 @@
     apply();
   })();
 
-  /* ===== おしらせ ===== */
-  (function () {
-    const ul = document.getElementById("news-list");
-    const box = document.getElementById("news");
-    if (!NEWS.length) { box.classList.add("is-hidden"); return; }
-    const name = {}, color = {};
-    GAMES.forEach(function (g) { name[g.key] = g.name; color[g.key] = g.color; });
-    const SHOW = 3;
-    NEWS.slice().sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; }).forEach(function (nw, i) {
-      const li = el("li", i >= SHOW ? "more" : null);
-      const d = new Date(nw.date + "T00:00:00");
-      const t = el("time", null, (d.getMonth() + 1) + "/" + d.getDate()); t.dateTime = nw.date;
-      const p = el("span");
-      if (name[nw.site]) { const tag = el("span", "tag", name[nw.site]); tag.style.setProperty("--c", color[nw.site]); p.appendChild(tag); }
-      p.appendChild(document.createTextNode(nw.text));
-      li.appendChild(t); li.appendChild(p); ul.appendChild(li);
-    });
-    if (NEWS.length > SHOW) {
-      const label = "もっと見る（" + (NEWS.length - SHOW) + "けん）";
-      const b = el("button", "news-toggle", label); b.type = "button";
-      b.setAttribute("aria-expanded", "false");
-      b.addEventListener("click", function () {
-        const op = box.classList.toggle("open");
-        b.setAttribute("aria-expanded", op ? "true" : "false");
-        b.textContent = op ? "とじる" : label;
-      });
-      box.appendChild(b);
-    }
-  })();
 
   /* ===== 開かれた回数（GoatCounter。「Allow adding visitor counts on your website」がオンのとき出る） ===== */
   (function () {
