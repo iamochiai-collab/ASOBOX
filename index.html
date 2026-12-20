@@ -345,7 +345,7 @@
     }
     if (ART.hero) {
       const img = el("img", "hero-img"); img.src = "img/" + ART.hero; img.alt = "";
-      h1.parentNode.insertBefore(img, h1.nextSibling);
+      const en = document.getElementById("en"); en.parentNode.insertBefore(img, en.nextSibling);
     }
     if (ART.none) {
       const img = el("img"); img.src = "img/" + ART.none; img.alt = "";
